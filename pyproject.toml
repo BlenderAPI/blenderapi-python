@@ -1,0 +1,43 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "blenderapi"
+version = "0.1.0"
+description = "Zero-dependency Python SDK and CLI for BlenderAPI Cycles and EEVEE Next GPU rendering."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.9"
+authors = [{ name = "Arcmira", email = "hello@blenderapi.com" }]
+keywords = ["blender", "cycles", "gpu", "render", "mcp", "3d", "api", "sdk"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.9",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Multimedia :: Graphics :: 3D Rendering",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://blenderapi.com"
+Repository = "https://github.com/BlenderAPI/blenderapi-python"
+Pricing = "https://blenderapi.com/pricing"
+Benchmarks = "https://blenderapi.com/benchmarks"
+Documentation = "https://blenderapi.com/docs"
+"MCP Setup" = "https://blenderapi.com/mcp"
+"LLMs Reference" = "https://blenderapi.com/llms.txt"
+
+[project.scripts]
+blenderapi = "blenderapi.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/blenderapi"]
+
+[tool.hatch.build.targets.sdist]
+exclude = ["/.github"]
