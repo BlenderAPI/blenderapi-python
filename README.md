@@ -2,12 +2,30 @@
 
 # blenderapi
 
-Render `.blend` scenes on NVIDIA GPUs from Python scripts or CI. Pure Python 3.9+ stdlib, zero third-party dependencies.
+Render `.blend` scenes on NVIDIA GPUs, inspect 9 local 3D formats offline (`xray`), and lint Blender Python scripts (`lint`) from Python or CI. Pure Python 3.9+ stdlib, zero third-party dependencies.
 
 ```bash
 uv pip install blenderapi
 # or
 pip install blenderapi
+```
+
+## Offline X-Ray and Python Lint (No Key Required)
+
+```python
+from blenderapi import lint_script, xray
+
+# Inspect .blend, .glb, .gltf, .usda, .usdc, .obj, .fbx, .stl, Node Paste JSON, or textures offline
+report = xray("scene.blend")
+card = xray("model.glb", support_card=True)
+
+# Check 28 Blender 2.80 through 5.x migrations + 543 translated node lookups
+lint = lint_script('bsdf = nodes["Principled BSDF"]\n', fix=True, strict_locale=True)
+```
+
+```bash
+blenderapi xray scene.blend --json
+blenderapi lint render_script.py --strict --fix
 ```
 
 ## Quickstart

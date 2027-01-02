@@ -5,10 +5,14 @@ from __future__ import annotations
 import argparse
 import json
 import os
+from pathlib import Path
 import sys
+import tempfile
 from typing import Optional, Sequence
 
 from .client import DEFAULT_BASE_URL, BlenderAPIClient, inspect_blend_file
+from .lint import lint_script
+from .xray import xray
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -34,6 +38,17 @@ def build_parser() -> argparse.ArgumentParser:
 
     sub = parser.add_subparsers(dest="command")
 
+    p_xray = sub.add_parser("xray", help="Inspect a local 3D asset or texture offline")
+    p_xray.add_argument("asset", help="Path to local 3D file (.blend, .glb, .gltf, .usda, .usdc, .obj, .fbx, .stl, JSON) or texture")
+    p_xray.add_argument("--support-card", action="store_true", help="Only show risk labels and counts")
+
+    p_lint = sub.add_parser("lint", aliases=["lint_script"], help="Check a local Blender Python script offline")
+    p_lint.add_argument("script", type=Path, help="Path to local Python script")
+    p_lint.add_argument("--strict", "--strict-locale", action="store_true", help="Block translated node names")
+    p_lint.add_argument("--fix", action="store_true", help="Apply suggested edits in place and recheck")
+    for cmd_parser in (p_xray, p_lint):
+        cmd_parser.add_argument("--json", action="store_true", help="Print compact JSON")
+
     p_preflight = sub.add_parser("preflight", help="Inspect a local .blend file without executing Blender")
     p_preflight.add_argument("scene", help="Path to local .blend file")
 
@@ -56,12 +71,47 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def _write_script(path: Path, source: str, fixed: str) -> None:
+    # Leave the source intact on short writes or if it changed during lint.
+    fd, name = tempfile.mkstemp(dir=path.parent)
+    try:
+        with os.fdopen(fd, "wb") as stream:
+            stream.write(fixed.encode("utf8"))
+        if path.is_symlink() or path.read_bytes() != source.encode("utf8"):
+            raise ValueError
+        os.chmod(name, path.stat().st_mode & 0o777)
+        os.replace(name, path)
+    finally:
+        Path(name).unlink(missing_ok=True)
+
+
 def main(argv: Optional[Sequence[str]] = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
     if not args.command:
         parser.print_help()
         return 0
+
+    if args.command == "xray":
+        out = xray(args.asset, support_card=args.support_card)
+        print(json.dumps(out, indent=None if args.json else 2))
+        return int(not out["render_allowed"])
+    if args.command in ("lint", "lint_script"):
+        try:
+            if args.script.is_symlink() or not args.script.is_file():
+                raise ValueError
+            source = args.script.read_bytes().decode("utf8")
+            out = lint_script(source, fix=args.fix, strict_locale=args.strict)
+            if args.fix:
+                fixed = out.pop("fixed")
+                out["changed"] = fixed != source
+                if out["changed"]:
+                    _write_script(args.script, source, fixed)
+        except (OSError, SyntaxError, ValueError, RecursionError):
+            print(json.dumps({"error": "Cannot read, parse or update Python script"}))
+            return 2
+        print(json.dumps(out, indent=None if args.json else 2))
+        return int(not out["ok"])
 
     try:
         if args.command == "preflight":

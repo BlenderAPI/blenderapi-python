@@ -11,8 +11,10 @@ from .client import (
     parse_blend_header,
     validate_api_base_url,
 )
+from .lint import lint_script
+from .xray import inspect_universal_3d, xray
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 __all__ = [
     "__version__",
@@ -23,6 +25,9 @@ __all__ = [
     "BlenderAPIClient",
     "BlenderAPIError",
     "inspect_blend_file",
+    "inspect_universal_3d",
+    "xray",
+    "lint_script",
     "parse_blend_header",
     "validate_api_base_url",
 ]

@@ -4,8 +4,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "blenderapi"
-version = "0.1.0"
-description = "Zero-dependency Python SDK and CLI for BlenderAPI Cycles and EEVEE Next GPU rendering."
+version = "0.2.0"
+description = "Zero-dependency Python SDK and CLI for BlenderAPI Cycles/EEVEE GPU rendering, offline 9-format 3D X-Ray preflight, and Blender Python linting."
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.9"
